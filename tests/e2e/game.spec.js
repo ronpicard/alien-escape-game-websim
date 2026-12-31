@@ -153,3 +153,14 @@ test('it runs with reduced motion', async ({ browser }) => {
   expect(problems).toEqual([]);
   await context.close();
 });
+
+test('it starts and pauses inside a sandboxed frame, as on ronpicard.com', async ({ page, baseURL }) => {
+  await page.setContent(
+    `<iframe style="width:900px;height:560px" sandbox="allow-scripts allow-same-origin" src="${baseURL}?seed=5"></iframe>`,
+  );
+  const game = page.frameLocator('iframe');
+  await game.getByRole('button', { name: 'Start flight' }).click({ timeout: 20_000 });
+  await expect(game.locator('#height')).toHaveText(/[1-9]\d/);
+  await page.keyboard.press('KeyP');
+  await expect(game.getByRole('button', { name: 'Resume' })).toBeVisible();
+});

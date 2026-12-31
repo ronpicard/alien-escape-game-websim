@@ -346,7 +346,11 @@ function begin() {
       describeChoices();
     });
   }
-  setup.addEventListener('submit', (event) => {
+  // Not a form submit: pages that embed the game in a sandboxed frame block those.
+  $('start').addEventListener('click', startFlight);
+  setup.addEventListener('submit', (event) => event.preventDefault());
+  setup.addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter' || !(event.target instanceof HTMLInputElement)) return;
     event.preventDefault();
     startFlight();
   });
