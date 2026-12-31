@@ -154,13 +154,28 @@ test('it runs with reduced motion', async ({ browser }) => {
   await context.close();
 });
 
-test('it starts and pauses inside a sandboxed frame, as on ronpicard.com', async ({ page, baseURL }) => {
-  await page.setContent(
-    `<iframe style="width:900px;height:560px" sandbox="allow-scripts allow-same-origin" src="${baseURL}?seed=5"></iframe>`,
-  );
-  const game = page.frameLocator('iframe');
-  await game.getByRole('button', { name: 'Start flight' }).click({ timeout: 20_000 });
-  await expect(game.locator('#height')).toHaveText(/[1-9]\d/);
-  await page.keyboard.press('KeyP');
-  await expect(game.getByRole('button', { name: 'Resume' })).toBeVisible();
-});
+for (const [width, height] of [
+  [940, 640],
+  [288, 560],
+]) {
+  test(`it plays inside a ${width} x ${height} sandboxed frame, as on ronpicard.com`, async ({
+    page,
+    baseURL,
+  }) => {
+    await page.setContent(
+      `<iframe style="width:${width}px;height:${height}px" sandbox="allow-scripts allow-same-origin" src="${baseURL}?seed=5"></iframe>`,
+    );
+    const game = page.frameLocator('iframe');
+    await game.getByRole('button', { name: 'Start flight' }).click({ timeout: 20_000 });
+    await expect(game.locator('#height')).toHaveText(/[1-9]\d/);
+    // The page's own button covers the top right corner, so Pause must be clear of it.
+    const frame = await page.locator('iframe').boundingBox();
+    const pause = await game.locator('#pause').boundingBox();
+    const right = frame.x + frame.width - pause.x - pause.width;
+    expect(right > 100 || pause.y - frame.y > 60).toBe(true);
+    await game.locator('#pause').click();
+    await expect(game.getByRole('button', { name: 'Resume' })).toBeVisible();
+    await page.keyboard.press('KeyP');
+    await expect(game.locator('body')).toHaveAttribute('data-screen', 'play');
+  });
+}

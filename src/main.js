@@ -6,6 +6,8 @@ import { View } from './view/view.js';
 
 const $ = (id) => /** @type {any} */ (document.getElementById(id));
 const body = document.body;
+// ronpicard.com puts its own button over the top right corner of the embedded game.
+body.classList.toggle('framed', window.self !== window.top);
 const calmQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 const touchQuery = window.matchMedia('(pointer: coarse)');
 const metres = new Intl.NumberFormat('en-US');

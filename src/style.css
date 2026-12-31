@@ -778,6 +778,22 @@ kbd {
   }
 }
 
+/* Leave the top right corner to the page around an embedded game. */
+.framed .tools {
+  margin-right: 104px;
+}
+
+@media (max-width: 860px) and (min-height: 521px) {
+  .framed .tools {
+    position: absolute;
+    grid-area: auto;
+    flex-direction: column;
+    left: var(--gap);
+    bottom: calc(24px + env(safe-area-inset-bottom));
+    margin: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   #banner.show {
     animation-name: banner-still;
