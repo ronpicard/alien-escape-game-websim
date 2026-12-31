@@ -1,0 +1,26 @@
+{
+  "name": "alien-escape-game-websim",
+  "version": "2.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "Fly a saucer from the ground to the black hole at 25 km. Plain ES modules, no build step.",
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "lint": "biome check .",
+    "types": "tsc -p jsconfig.json",
+    "test": "node --test tests/*.test.js",
+    "test:e2e": "playwright test",
+    "vendor": "node scripts/vendor.mjs",
+    "check": "npm run lint && npm run types && npm test"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.12",
+    "@fontsource-variable/oxanium": "^6.0.1",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^22.20.8",
+    "@types/three": "^0.180.0",
+    "three": "^0.180.0",
+    "typescript": "^7.1.2"
+  }
+}

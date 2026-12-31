@@ -1,90 +1,135 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>Alien Escape!</title>
-    <link rel="stylesheet" href="style.css">
-</head>
-<body>
-    <div id="title">Alien Escape!</div>
-    <!-- Group UI elements -->
-    <div id="ui-container">
-        <div id="info">Height: 0 m</div>
-        <div id="coins">Coins: 0</div>
-        <div id="speed">Speed: 0 m/s</div>
-        <div id="timer">Time: 0:00</div>
-        <div id="controls">Controls:<br>Arrows/WASD + Shoot/Space</div>
-    </div>
-    <!-- Zone display -->
-    <div id="zone-display">Zone: Ground Level</div>
-    <!-- Mode display -->
-    <div id="mode-display"></div>
-    <!-- Escape message -->
-    <div id="escape-message">Escape to the black hole! (25K M)</div>
-    <!-- Container for start/end messages and buttons -->
-    <div id="message-container">
-        <div id="end-message"></div>
-        <!-- Speed Selection -->
-        <div id="speed-options">
-            <label>Select Speed:</label> 
-            <button id="speed-slow">Slow</button>
-            <button id="speed-medium">Medium</button>
-            <button id="speed-fast">Fast</button>
-            <button id="speed-custom">Custom</button> 
-        </div>
-        <!-- Custom Speed Input Area (Initially Hidden) -->
-        <div id="custom-speed-input" style="display: none;">
-            <div>
-                <label for="custom-max-speed">Max Speed (m/s):</label>
-                <input type="number" id="custom-max-speed" min="10" max="2000" value="400">
-            </div>
-            <div>
-                <label for="custom-accel">Acceleration (m/s²):</label>
-                <input type="number" id="custom-accel" min="1" max="100" value="20">
-            </div>
-            <button id="confirm-custom-speed">Confirm Speed</button>
-        </div>
-        <!-- Mode Selection -->
-        <div id="mode-options">
-            <label>Select Mode:</label> 
-            <button id="mode-regular">Regular</button>
-            <button id="mode-invincible">Invincible</button>
-        </div>
-        <!-- Start Button Container -->
-        <div id="start-button-container">
-            <button id="start-button">Start Game!</button>
-        </div>
-        <!-- Restart Options (shown on game end) -->
-        <div id="start-options" style="display: none;">
-            <p style="color: white; font-family: monospace; font-size: 18px; margin-top: 20px;">Play Again?</p>
-            <button id="restart-speed">Change Speed</button>
-        </div>
-    </div>
-    <!-- Add touch control overlay -->
-    <div id="touch-controls"></div>
-    <!-- Touch Arrow Controls D-Pad -->
-    <div id="touch-arrows-container">
-        <div class="touch-arrow" id="arrow-up">▲</div>
-        <div class="touch-arrow" id="arrow-left">◀</div>
-        <div class="touch-arrow" id="arrow-right">▶</div>
-        <div class="touch-arrow" id="arrow-down">▼</div>
-    </div>
-    <!-- In-Game Buttons -->
-    <button id="pause-button">Pause</button>
-    <button id="shoot-button">Shoot</button>
-    <button id="restart-ingame-button">Restart</button>
-    <button id="boost-button">Boost</button>
-    <button id="mute-button">Mute</button>
-
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Alien Escape</title>
+    <meta
+      name="description"
+      content="Fly a saucer from the city streets through the clouds and past the planets to a black hole 25 km up. A free browser game for desktop and phones."
+    />
+    <meta name="theme-color" content="#0b1030" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="preload" href="fonts/oxanium-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="src/style.css" />
     <script type="importmap">
-        {
-            "imports": {
-                "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
-                "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
-            }
+      {
+        "imports": {
+          "three": "./vendor/three/three.module.min.js",
+          "three/addons/": "./vendor/three/addons/"
         }
+      }
     </script>
-    <script type="module" src="main.js"></script>
-</body>
+    <script type="module" src="src/main.js"></script>
+  </head>
+  <body data-screen="loading">
+    <canvas id="scene" tabindex="-1" aria-label="Alien Escape flight view"></canvas>
+
+    <div id="hud" hidden>
+      <div class="climb">
+        <p class="height"><span id="height">0</span><small>m</small></p>
+        <p id="zone">Ground Level</p>
+      </div>
+      <div class="track" aria-hidden="true">
+        <div class="rail"><i id="progress"></i><span id="ticks"></span></div>
+      </div>
+      <dl class="stats">
+        <div class="shields">
+          <dt>Shields</dt>
+          <dd id="shields"></dd>
+        </div>
+        <div>
+          <dt>Coins</dt>
+          <dd id="coins">0</dd>
+        </div>
+        <div>
+          <dt>Speed</dt>
+          <dd><span id="speed">0</span> <small>m/s</small></dd>
+        </div>
+        <div>
+          <dt>Time</dt>
+          <dd id="time">0:00</dd>
+        </div>
+      </dl>
+      <div class="tools">
+        <button type="button" id="mute" aria-label="Mute" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z" fill="currentColor" stroke="none" />
+            <path class="on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" />
+            <path class="off" d="m16 9.5 5 5m0-5-5 5" />
+          </svg>
+        </button>
+        <button type="button" id="pause" aria-label="Pause">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6v12M15.5 6v12" /></svg>
+        </button>
+      </div>
+      <div class="pads">
+        <button type="button" id="boost" tabindex="-1">Boost</button>
+        <button type="button" id="fire" tabindex="-1">Fire</button>
+      </div>
+      <p id="hint"></p>
+    </div>
+    <div id="banner" aria-hidden="true"><strong></strong><span></span></div>
+    <div id="flash" aria-hidden="true"></div>
+    <p id="news" class="unseen" role="status"></p>
+
+    <main id="menu" class="sheet" hidden>
+      <h1>Alien Escape</h1>
+      <p class="lead">Get your saucer from the city streets to the black hole, 25&nbsp;km up.</p>
+      <form id="setup" novalidate>
+        <fieldset>
+          <legend>Speed</legend>
+          <div class="choices four">
+            <label><input type="radio" name="speed" value="slow" /><span>Slow</span></label>
+            <label><input type="radio" name="speed" value="medium" checked /><span>Medium</span></label>
+            <label><input type="radio" name="speed" value="fast" /><span>Fast</span></label>
+            <label><input type="radio" name="speed" value="custom" /><span>Custom</span></label>
+          </div>
+          <p id="speed-note" class="note"></p>
+          <div id="custom" class="custom" hidden>
+            <label>Top speed <small>25–2000 m/s</small>
+              <input type="number" id="custom-max" inputmode="numeric" min="25" max="2000" value="400" />
+            </label>
+            <label>Acceleration <small>1–100 m/s²</small>
+              <input type="number" id="custom-accel" inputmode="numeric" min="1" max="100" value="20" />
+            </label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Mode</legend>
+          <div class="choices two">
+            <label><input type="radio" name="mode" value="regular" checked /><span>Regular</span></label>
+            <label><input type="radio" name="mode" value="invincible" /><span>Invincible</span></label>
+          </div>
+          <p id="mode-note" class="note"></p>
+        </fieldset>
+        <button type="submit" class="primary">Start flight</button>
+      </form>
+      <div class="how">
+        <p class="keys"><span><kbd>WASD</kbd> or <kbd>arrows</kbd> steer</span><span><kbd>Space</kbd> fire</span><span><kbd>Shift</kbd> boost</span><span><kbd>P</kbd> pause</span></p>
+        <p class="touch">Drag anywhere to steer. Hold Fire and Boost with your other thumb.</p>
+      </div>
+    </main>
+
+    <section id="paused" class="sheet small" role="dialog" aria-modal="true" aria-labelledby="paused-title" hidden>
+      <h2 id="paused-title">Paused</h2>
+      <button type="button" class="primary" id="resume">Resume</button>
+      <button type="button" id="restart">Restart flight</button>
+      <button type="button" class="to-menu">Change settings</button>
+    </section>
+
+    <section id="result" class="sheet small" role="dialog" aria-modal="true" aria-labelledby="result-title" hidden>
+      <h2 id="result-title">Flight over</h2>
+      <p id="result-text"></p>
+      <dl id="result-stats" class="result-stats"></dl>
+      <button type="button" class="primary" id="again">Fly again</button>
+      <button type="button" class="to-menu">Change settings</button>
+    </section>
+
+    <section id="trouble" class="sheet small" hidden>
+      <h2>This browser can’t show the game</h2>
+      <p>Alien Escape needs WebGL 2. Try turning on hardware acceleration, or open it in an up-to-date browser.</p>
+    </section>
+    <noscript><p class="noscript">Alien Escape needs JavaScript to run.</p></noscript>
+  </body>
 </html>
